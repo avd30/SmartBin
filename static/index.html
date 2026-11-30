@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Campus Bin Alert</title>
+<style>
+:root{color-scheme:light;--g:#1a7f4b;--gl:#eef8f2;--r:#c0392b;--rl:#fdf0ee;--ink:#14201a;--mu:#66726b;--ln:#e5e8e6;--sh:0 1px 2px rgba(16,24,20,.05),0 6px 18px rgba(16,24,20,.06)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:#fff}
+body{margin:0;color:var(--ink);font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;cursor:pointer}
+/* top bar with logo */
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--ln);padding-top:env(safe-area-inset-top)}
+.bar .in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{height:38px;width:auto;display:block}
+.chip{font-size:.82rem;color:var(--ink);text-align:right;line-height:1.3}
+.w{max-width:1000px;margin:0 auto;padding:18px 16px 48px}
+.hero h1{font-size:2rem;letter-spacing:-.02em;margin:4px 0 2px;line-height:1.15;background:linear-gradient(90deg,#14201a,#1a7f4b);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.hero p{margin:0;color:var(--mu)}
+/* tabs */
+.tabs{display:flex;gap:4px;background:#f2f5f3;border-radius:16px;padding:4px;margin:16px 0}
+.tabs:empty{display:none}
+.tabs button{flex:1;min-height:42px;padding:8px 6px;border:0;background:transparent;color:var(--ink);border-radius:12px;font-weight:600;transition:background .15s,color .15s,box-shadow .15s}
+.tabs button.on{background:var(--g);color:#fff;box-shadow:0 4px 12px rgba(26,127,75,.3)}
+/* buttons */
+.btn{width:100%;min-height:48px;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#21985a,#1a7f4b);color:#fff;font-weight:700;font-size:1rem;margin-top:8px;box-shadow:0 4px 12px rgba(26,127,75,.25);transition:transform .15s,box-shadow .15s,filter .15s,background .15s,border-color .15s,color .15s}
+.btn.g{background:#fff;color:var(--ink);border:1px solid #d5dad7;box-shadow:none;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.btn:active:not(:disabled){transform:scale(.98)}
+.link{background:none;border:0;color:var(--g);text-decoration:underline;padding:0;transition:color .15s}
+@media(hover:hover){
+ .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 22px rgba(26,127,75,.32);filter:brightness(1.06)}
+ .btn.g:hover:not(:disabled){background:var(--gl);border-color:var(--g);color:var(--g);box-shadow:0 6px 16px rgba(16,24,20,.08)}
+ .tabs button:not(.on):hover{background:#e4ebe7}
+ .link:hover{color:#0f5a33}
+ .tile:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 8px 16px rgba(16,24,20,.1)}
+ .stats div:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+ .al:hover{background:#f6faf7}
+ img.th:hover{transform:scale(1.08)}
+ .qrs img:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(16,24,20,.12)}
+ input:hover,select:hover{border-color:#aab3ae}
+ .sec:hover{box-shadow:0 2px 4px rgba(16,24,20,.05),0 10px 26px rgba(16,24,20,.09)}
+}
+button:focus-visible,.link:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(26,127,75,.35);outline-offset:2px}
+/* forms */
+input,select{width:100%;min-height:48px;padding:12px 14px;border:1px solid #d5dad7;border-radius:12px;font:inherit;background:#fff;color:var(--ink);margin:6px 0;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--g)}
+/* panels */
+.sec{border:1px solid var(--ln);border-radius:20px;padding:18px;margin:14px 0;background:#fff;box-shadow:var(--sh);transition:box-shadow .2s}
+.sec h3{margin:0 0 10px;font-size:1.05rem;letter-spacing:-.01em}
+.mut{color:var(--mu);font-size:.85rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two .sec{margin:14px 0}
+.msg{border:1px solid #b7dfc8;background:var(--gl);border-radius:14px;padding:12px 14px;margin:12px 0}
+.msg.e{border-color:#f0b9b2;background:var(--rl);color:#a52a1d}
+.ban{background:linear-gradient(135deg,#d6453a,#b3301f);color:#fff;border-radius:14px;padding:14px;font-weight:700;margin:12px 0;box-shadow:0 8px 20px rgba(192,57,43,.3)}
+/* stats and tiles */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stats div{border:1px solid var(--ln);border-radius:18px;padding:14px 8px;text-align:center;font-size:.8rem;color:var(--mu);background:linear-gradient(180deg,#fff,#f6faf7);transition:transform .15s,box-shadow .15s}
+.stats b{display:block;font-size:1.9rem;line-height:1.2;color:var(--ink);letter-spacing:-.02em}
+.stats div:nth-child(1) b{color:var(--r)}.stats div:nth-child(2) b,.stats div:nth-child(4) b{color:var(--g)}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.tile{border:1px solid #b7dfc8;background:var(--gl);border-radius:12px;padding:8px 4px;text-align:center;font-size:.78rem;transition:transform .15s,box-shadow .15s}
+.tile b{display:block}.tile.bad{border-color:#f0b9b2;background:var(--rl);color:#a52a1d}
+/* lists */
+.al{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #edf0ee;padding:12px 8px;margin:0 -8px;border-radius:12px;transition:background .15s}
+.al:first-of-type{border-top:0}
+.tag{font-size:.72rem;font-weight:700;border-radius:99px;padding:3px 10px;border:1px solid var(--r);color:var(--r);white-space:nowrap;background:#fff}
+.tag.ok{border-color:var(--g);color:var(--g)}
+.tag:not(.ok){animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.35)}70%{box-shadow:0 0 0 8px rgba(192,57,43,0)}100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}}
+.bars .row{display:flex;align-items:center;gap:8px;font-size:.82rem;margin:6px 0}
+.bars i{display:block;height:10px;background:linear-gradient(90deg,#1a7f4b,#4cc38a);border-radius:99px}
+.bars span:first-child{width:46px}
+img.th{height:54px;border-radius:10px;border:1px solid var(--ln);display:block;transition:transform .15s}
+.binbox{border:1px solid var(--ln);border-radius:18px;padding:16px;margin:12px 0;background:linear-gradient(180deg,#fff,#f6faf7)}
+.binbox .id{font-size:1.8rem;font-weight:800;letter-spacing:-.02em}
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.qrs img{width:100%;border:1px solid var(--ln);border-radius:14px;transition:transform .15s,box-shadow .15s}
+.demo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+/* camera */
+#cam{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}
+#cam[hidden]{display:none}#cam video{flex:1;min-height:0;width:100%;object-fit:cover}
+#cam .bar2{display:flex;gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+#cam button{flex:1;padding:16px;border:0;border-radius:14px;font-weight:700}
+/* mobile */
+@media(max-width:700px){
+ .logo{height:28px}.hero h1{font-size:1.6rem}
+ .two{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .tiles{grid-template-columns:repeat(3,1fr)}
+ .demo{grid-template-columns:1fr}
+ .sec{padding:16px;border-radius:18px}
+ .al{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.bar,.hero,.tabs,.noprint{display:none}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <img class="logo" src="/logo.png" alt="SCMHRD, AACSB accredited">
+  <div class="chip" id="chip"></div>
+</div></header>
+<div class="w">
+  <div class="hero"><h1>Campus Bin Alert</h1><p>Scan. Report. Clean. Verify.</p></div>
+  <div id="tabs" class="tabs"></div>
+  <div id="main"></div>
+</div>
+<input id="cf" type="file" accept="image/*" capture="environment" hidden>
+<div id="cam" hidden><video playsinline muted></video><div class="bar2"><button id="cancel">Cancel</button><button id="snap" style="background:#1a7f4b;color:#fff">Take photo</button></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const dur=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s';};
+async function api(p,body){
+  const r=await fetch(p,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:body===undefined?undefined:JSON.stringify(body)});
+  let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong.'),{status:r.status});
+  return j;
+}
+let U=null,ST=null,tab='',sel=(new URLSearchParams(location.search).get('bin')||'').toUpperCase(),msg=null,banner='',seen=null,cleaning=null,last='',skew=0;
+const nm=id=>((ST&&ST.bins.find(b=>b.id===id))||{}).name||'';
+
+async function boot(){try{U=(await api('/api/me')).user;}catch(e){}if(U)await poll();render();setInterval(poll,3000);}
+async function poll(){
+  if(!U)return;
+  try{ST=await api('/api/state');skew=ST.now-Date.now();}catch(e){if(e.status===401){U=null;render();}return;}
+  if(ST.open){
+    const ids=ST.open.map(a=>a.bin_id+a.reported_at);
+    if(seen!==null){const n=ST.open.filter(a=>!seen.includes(a.bin_id+a.reported_at));if(n.length)ping(n[0]);}
+    seen=ids;
+  }
+  const j=JSON.stringify(ST);if(j!==last){last=j;render();}
+}
+function ping(a){
+  banner='New overflow alert: '+a.bin_id+' ('+nm(a.bin_id)+')';setTimeout(()=>{banner='';render();},10000);
+  try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}
+  try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();o.stop(c.currentTime+.25);}catch(e){}
+}
+const say=(t,e)=>{msg={t,e:!!e};render();};
+
+async function login(body){try{U=(await api('/api/login',body)).user;msg=null;tab='';seen=null;await poll();}catch(e){return say(e.message,1);}render();}
+async function logout(){await api('/api/logout',{});U=null;ST=null;seen=null;tab='';render();}
+async function report(b){try{await api('/api/report',{bin:b});await poll();say('Thank you. The cleaning team has been alerted.');}catch(e){say(e.message,1);}}
+
+// photo: live camera first, file input as fallback
+function shrink(src,w,h){const k=Math.min(1,640/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.65);}
+function live(){return new Promise(async(res,rej)=>{
+  let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});}catch(e){return rej(e);}
+  const v=$('#cam video');v.srcObject=st;$('#cam').hidden=false;await v.play().catch(()=>{});
+  const done=f=>{st.getTracks().forEach(t=>t.stop());$('#cam').hidden=true;f();};
+  $('#snap').onclick=()=>done(()=>res(shrink(v,v.videoWidth,v.videoHeight)));
+  $('#cancel').onclick=()=>done(()=>rej(new Error('cancel')));});}
+function file(){return new Promise((res,rej)=>{const f=$('#cf');f.onchange=()=>{const x=f.files[0];f.value='';if(!x)return rej(new Error('cancel'));
+  const u=URL.createObjectURL(x),i=new Image();i.onload=()=>{res(shrink(i,i.width,i.height));URL.revokeObjectURL(u);};i.onerror=()=>rej(new Error('img'));i.src=u;};f.click();});}
+async function clean(b){
+  if(cleaning)return;cleaning=b;let p;
+  try{p=await live();}catch(e){if(e.message==='cancel'){cleaning=null;return;}try{p=await file();}catch(e2){cleaning=null;return;}}
+  try{await api('/api/clean',{bin:b,photo:p});await poll();say('Marked as cleaned. Alert closed and response time recorded.');}catch(e){say(e.message,1);}
+  cleaning=null;
+}
+
+function vLogin(){
+  return (msg?'<div class="msg e">'+esc(msg.t)+'</div>':'')
+  +'<div class="two"><div class="sec"><h3>Sign in to report an overflowing bin</h3><div class="mut">Use your campus email so every report can be traced.</div><input id="n" placeholder="Your name" autocomplete="name"><input id="e" type="email" placeholder="Campus email" autocomplete="email"><button class="btn" data-a="login">Sign in</button></div>'
+  +'<div class="sec"><h3>Try the demo as a staff member</h3><div class="mut">Quick demo accounts, no password. Use two devices or two windows to watch an alert travel from student to worker to supervisor.</div><div class="demo"><button class="btn g" data-a="demo" data-r="student">Student</button><button class="btn g" data-a="demo" data-r="worker">Cleaning worker</button><button class="btn g" data-a="demo" data-r="supervisor">Supervisor</button></div></div></div>';
+}
+function vReport(){
+  const bins=ST.bins,k=bins.find(b=>b.id===sel),open=ST.open_bins.includes(sel);
+  let h='';
+  if(sel&&!k)h+='<div class="msg e">Bin "'+esc(sel)+'" is not registered. Pick a bin below.</div>';
+  h+='<div class="sec"><h3>Which bin?</h3><select id="pick"><option value="">Select a bin</option>'+bins.map(b=>'<option value="'+b.id+'"'+(b.id===sel?' selected':'')+'>'+b.id+' - '+esc(b.name)+'</option>').join('')+'</select><div class="mut">Scanning the QR on a bin selects it automatically.</div></div>';
+  if(k){
+    h+='<div class="binbox"><div class="mut">Bin</div><div class="id">'+k.id+'</div><div>'+esc(k.name)+'</div><div class="mut">Your reports today: '+ST.my_today+' of '+ST.limit+'</div></div>';
+    h+=open?((msg&&!msg.e)?'':'<div class="msg e">This bin has already been reported. Cleaning is pending.</div>'):'<button class="btn" data-a="report" data-b="'+k.id+'">Report: bin is overflowing</button>';
+  }
+  return h+'<p class="mut">Your name and email are sent with the report, so every alert can be traced.</p>';
+}
+function openList(btn){
+  const o=ST.open;if(!o.length)return '<div class="mut">No open alerts. All bins are clean.</div>';
+  return o.map(a=>'<div class="al"><div><b>'+a.bin_id+'</b> '+esc(nm(a.bin_id))+'<div class="mut">Reported '+tm(a.reported_at)+' by '+esc(a.reporter_name)+' ('+esc(a.reporter_email)+')</div></div><div style="text-align:right"><span class="tag">OPEN</span><div class="mut" data-t="'+a.reported_at+'">'+dur(ST.now-a.reported_at)+'</div>'+(btn?'<button class="btn" style="margin-top:6px;padding:10px 14px" data-a="clean" data-b="'+a.bin_id+'">Cleaned: take photo</button>':'')+'</div></div>').join('');
+}
+function vClean(){return '<div class="sec"><h3>Open alerts ('+ST.open.length+')</h3>'+openList(true)+'</div>'+(ST.history.length?'<div class="sec"><h3>Recently cleaned</h3>'+histList(3)+'</div>':'');}
+function histList(n){return ST.history.slice(0,n).map(x=>'<div class="al"><div style="display:flex;gap:10px;align-items:center">'+(x.has_photo?'<a href="/api/photo/'+x.id+'" target="_blank" rel="noopener"><img class="th" alt="Proof" src="/api/photo/'+x.id+'"></a>':'<span class="tag ok">SAMPLE</span>')+'<div><b>'+x.bin_id+'</b> '+esc(nm(x.bin_id))+'<div class="mut">Reported '+tm(x.reported_at)+' by '+esc(x.reporter_name)+'. Cleaned '+tm(x.cleaned_at)+' by '+esc(x.worker_name)+'</div></div></div><div style="text-align:right"><span class="tag ok">DONE</span><div class="mut">'+dur(x.cleaned_at-x.reported_at)+'</div></div></div>').join('');}
+function vDash(){
+  const s=ST.stats,cnt={};ST.bins.forEach(b=>cnt[b.id]=0);ST.history.forEach(x=>cnt[x.bin_id]=(cnt[x.bin_id]||0)+1);ST.open.forEach(a=>cnt[a.bin_id]++);
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=Math.max(1,top[0][1]),oset=new Set(ST.open_bins);
+  return '<div class="stats"><div><b>'+s.open+'</b>Open alerts</div><div><b>'+s.cleaned_today+'</b>Cleaned today</div><div><b>'+(s.avg_ms?Math.round(s.avg_ms/60000)+' min':'-')+'</b>Avg response</div><div><b>'+Math.round((ST.bins.length-s.open)/ST.bins.length*100)+'%</b>Bins clear</div></div>'
+  +'<div class="sec"><h3>Bin status map</h3><div class="tiles">'+ST.bins.map(b=>'<div class="tile'+(oset.has(b.id)?' bad':'')+'"><b>'+b.id+'</b>'+(oset.has(b.id)?'Overflow':'OK')+'</div>').join('')+'</div></div>'
+  +'<div class="sec"><h3>Open alerts</h3>'+openList(false)+'</div>'
+  +'<div class="sec"><h3>Recently cleaned (photo proof and response time)</h3>'+(ST.history.length?histList(6):'<div class="mut">Nothing cleaned yet.</div>')+'</div>'
+  +'<div class="sec bars"><h3>Alerts per bin (hotspots)</h3>'+top.map(([b,n])=>'<div class="row"><span>'+b+'</span><i style="width:'+Math.round(n/mx*70)+'%"></i><span>'+n+'</span></div>').join('')+'</div>';
+}
+function vQr(){return '<div class="sec"><h3>QR labels</h3><div class="mut noprint">Print this page and stick one label on each bin. Each QR opens this site with the bin selected.</div><button class="btn g noprint" onclick="window.print()">Print labels</button><div class="qrs" style="margin-top:12px">'+ST.bins.map(b=>'<img alt="QR '+b.id+'" src="/qr/'+b.id+'.png">').join('')+'</div></div>';}
+
+function render(){
+  const U_=U;$('#chip').innerHTML=U_?esc(U_.name)+'<br><span class="mut">'+U_.role+'</span> <button class="link" data-a="logout">Sign out</button>':'';
+  if(!U_){$('#tabs').innerHTML='';$('#main').innerHTML=vLogin();return;}
+  if(!ST){$('#main').innerHTML='<div class="mut">Loading...</div>';return;}
+  const T=U_.role==='supervisor'?[['dash','Dashboard'],['qr','QR labels'],['report','Report']]:U_.role==='worker'?[['clean','Cleaning'],['report','Report']]:[['report','Report']];
+  if(!T.some(t=>t[0]===tab))tab=T[0][0];
+  $('#tabs').innerHTML=T.length>1?T.map(t=>'<button data-a="tab" data-b="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+(t[0]==='clean'&&ST.open?' ('+ST.open.length+')':'')+'</button>').join(''):'';
+  let h='';
+  if(banner&&tab!=='report')h+='<div class="ban">'+esc(banner)+'</div>';
+  if(msg)h+='<div class="msg'+(msg.e?' e':'')+'">'+esc(msg.t)+'</div>';
+  h+=tab==='report'?vReport():tab==='dash'?vDash():tab==='clean'?vClean():vQr();
+  $('#main').innerHTML=h;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,b=t.dataset.b;
+  if(a==='login')login({name:$('#n').value,email:$('#e').value});
+  else if(a==='demo')login({demo:t.dataset.r});
+  else if(a==='logout')logout();
+  else if(a==='tab'){tab=b;msg=null;render();if(window.Notification&&Notification.permission==='default'&&U.role!=='student')Notification.requestPermission();}
+  else if(a==='report'){t.disabled=true;report(b);}
+  else if(a==='clean'){msg=null;clean(b);}
+});
+document.addEventListener('change',e=>{if(e.target.id==='pick'){sel=e.target.value;msg=null;render();}});
+setInterval(()=>document.querySelectorAll('[data-t]').forEach(x=>x.textContent=dur(Date.now()+skew-x.dataset.t)),1000);
+boot();
+</script>
+</body>
+</html>
